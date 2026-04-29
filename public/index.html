@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#244f3d" />
+    <title>Парафія</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/assets/parish-logo.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/parish-logo.png" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div class="hero-top">
+          <img class="hero-logo" src="/assets/parish-logo.png" alt="Логотип застосунку Парафія" />
+          <div class="hero-copy">
+            <p class="eyebrow">Парафія Успіння Пресвятої Богородиці</p>
+            <h1>Парафія</h1>
+            <p class="today" id="todayLabel">Сьогодні: --.--.----</p>
+          </div>
+        </div>
+      </header>
+
+      <main class="grid">
+        <button class="tile" data-panel="liturgy">
+          <span class="tile-mark">+</span>
+          <span class="tile-copy">
+            <strong>Літургія</strong>
+            <small>Щоденні служби й молитви</small>
+          </span>
+        </button>
+        <button class="tile" data-panel="connect">
+          <span class="tile-mark">•</span>
+          <span class="tile-copy">
+            <strong>Підключитися</strong>
+            <small>Онлайн-кімната і спільний чат</small>
+          </span>
+        </button>
+        <button class="tile" data-panel="planner">
+          <span class="tile-mark">□</span>
+          <span class="tile-copy">
+            <strong>Планер</strong>
+            <small>Події, статуси та нагадування</small>
+          </span>
+        </button>
+        <button class="tile" data-panel="contact">
+          <span class="tile-mark">○</span>
+          <span class="tile-copy">
+            <strong>Зв'язок з настоятелем</strong>
+            <small>Дзвінок, лист і прохання</small>
+          </span>
+        </button>
+      </main>
+
+      <section class="panel active" id="panel-home">
+        <div class="card">
+          <h2>Головний екран</h2>
+          <p>Оберіть потрібний розділ. Інтерфейс оптимізований для телефону, планшета та настільного комп'ютера.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-liturgy">
+        <div class="card">
+          <div class="panel-head">
+            <h2>Літургія</h2>
+            <button class="ghost" data-close>Назад</button>
+          </div>
+          <p>Сформуйте посилання на службу за сьогоднішньою датою або відкрийте швидкі розділи молитов.</p>
+          <div class="stack">
+            <a class="action" id="dailyLiturgyLink" href="https://prayer-service.pp.ua/" target="_blank" rel="noreferrer">Служба за сьогодні</a>
+            <div class="actions-row">
+              <a class="ghost wide" href="https://prayer-service.pp.ua/" target="_blank" rel="noreferrer">Ранкові молитви</a>
+              <a class="ghost wide" href="https://prayer-service.pp.ua/" target="_blank" rel="noreferrer">Вечірні молитви</a>
+            </div>
+            <div class="actions-row">
+              <a class="ghost wide" href="https://prayer-service.pp.ua/" target="_blank" rel="noreferrer">Літургія</a>
+              <a class="ghost wide" href="https://prayer-service.pp.ua/" target="_blank" rel="noreferrer">Свята</a>
+            </div>
+            <p class="hint" id="liturgyHint"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-connect">
+        <div class="card">
+          <div class="panel-head">
+            <h2>Підключитися</h2>
+            <button class="ghost" data-close>Назад</button>
+          </div>
+          <p>Jitsi-кімната відкривається тільки після натискання кнопки.</p>
+          <div class="actions-row">
+            <button class="action wide" id="joinRoomButton">Відкрити кімнату</button>
+            <button class="ghost wide" id="bellButton">Дзвоник</button>
+          </div>
+          <div class="actions-row">
+            <button class="ghost wide toggle-button" data-toggle="mic">Мікрофон: увімк.</button>
+            <button class="ghost wide toggle-button" data-toggle="camera">Камера: увімк.</button>
+            <button class="ghost wide toggle-button" data-toggle="sound">Звук: увімк.</button>
+          </div>
+          <div class="video-wrap hidden" id="jitsiWrap">
+            <iframe
+              id="jitsiFrame"
+              title="Jitsi Parish Room"
+              loading="lazy"
+              allow="camera; microphone; fullscreen; display-capture"
+            ></iframe>
+          </div>
+          <div class="chat-box">
+            <div class="chat-log" id="chatLog"></div>
+            <form id="chatForm" class="chat-form">
+              <input type="text" id="chatAuthor" maxlength="80" placeholder="Ваше ім'я" required />
+              <textarea id="chatText" maxlength="1000" placeholder="Повідомлення" required></textarea>
+              <button class="action" type="submit">Надіслати</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-planner">
+        <div class="card">
+          <div class="panel-head">
+            <h2>Планер</h2>
+            <button class="ghost" data-close>Назад</button>
+          </div>
+          <div class="actions-row">
+            <label class="filter-label">
+              Статус
+              <select id="statusFilter">
+                <option value="all">Усі</option>
+                <option value="planned">Заплановано</option>
+                <option value="in_progress">У процесі</option>
+                <option value="done">Завершено</option>
+              </select>
+            </label>
+          </div>
+          <form id="eventForm" class="event-form">
+            <input type="hidden" id="eventId" />
+            <input type="text" id="eventTitle" maxlength="120" placeholder="Назва події" required />
+            <input type="date" id="eventDate" required />
+            <select id="eventStatus">
+              <option value="planned">Заплановано</option>
+              <option value="in_progress">У процесі</option>
+              <option value="done">Завершено</option>
+            </select>
+            <textarea id="eventDetails" maxlength="1000" placeholder="Деталі"></textarea>
+            <div class="actions-row">
+              <button class="action wide" type="submit">Зберегти</button>
+              <button class="ghost wide" type="button" id="resetEventButton">Очистити</button>
+            </div>
+          </form>
+          <div id="eventsList" class="list"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-contact">
+        <div class="card">
+          <div class="panel-head">
+            <h2>Зв'язок з настоятелем</h2>
+            <button class="ghost" data-close>Назад</button>
+          </div>
+          <div class="actions-row">
+            <a class="action wide" href="tel:+37300000000">Зателефонувати</a>
+            <a class="ghost wide" href="mailto:priest@parish.local">Email</a>
+          </div>
+          <form id="intentionForm" class="event-form">
+            <h3>Молитовне намірення</h3>
+            <input type="text" id="intentionName" placeholder="Ваше ім'я" required />
+            <input type="text" id="intentionContact" placeholder="Телефон або email" required />
+            <textarea id="intentionText" placeholder="Про що просите молитву" required></textarea>
+            <button class="action" type="submit">Надіслати намірення</button>
+          </form>
+          <form id="visitForm" class="event-form">
+            <h3>Просьба про відвідини</h3>
+            <input type="text" id="visitName" placeholder="Ваше ім'я" required />
+            <input type="text" id="visitContact" placeholder="Телефон або email" required />
+            <input type="date" id="visitDate" required />
+            <textarea id="visitNotes" placeholder="Коментар"></textarea>
+            <button class="ghost" type="submit">Надіслати прохання</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-admin">
+        <div class="card">
+          <div class="panel-head">
+            <h2>Службовий доступ</h2>
+            <button class="ghost" data-close>Назад</button>
+          </div>
+          <div class="actions-row">
+            <input type="password" id="adminPin" inputmode="numeric" placeholder="PIN 1234" />
+            <button class="action" id="adminLoginButton">Увійти</button>
+          </div>
+          <div id="adminArea" class="hidden stack">
+            <div class="actions-row">
+              <button class="ghost wide" id="backupButton">Бекап БД</button>
+              <button class="ghost wide" id="exportButton">Експорт JSON</button>
+            </div>
+            <div class="admin-columns">
+              <div>
+                <h3>Молитовні намірення</h3>
+                <div id="intentionsList" class="list compact"></div>
+              </div>
+              <div>
+                <h3>Прохання про відвідини</h3>
+                <div id="visitsList" class="list compact"></div>
+              </div>
+            </div>
+          </div>
+          <p class="hint">Подвійне натискання на дату на головному екрані відкриває службовий доступ.</p>
+        </div>
+      </section>
+    </div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

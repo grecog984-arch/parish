@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+data/
+backups/
+exports/
+.DS_Store
+Thumbs.db
