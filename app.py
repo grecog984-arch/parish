@@ -15,9 +15,9 @@ DATA_DIR = BASE_DIR / "data"
 BACKUP_DIR = BASE_DIR / "backups"
 EXPORT_DIR = BASE_DIR / "exports"
 DB_PATH = DATA_DIR / "parish.db"
-HOST = "127.0.0.1"
-PORT = 8787
-ADMIN_PIN = "1234"
+PORT = int(os.getenv("PORT", "8787"))
+HOST = os.getenv("HOST", "0.0.0.0" if "PORT" in os.environ else "127.0.0.1")
+ADMIN_PIN = os.getenv("ADMIN_PIN", "1234")
 
 
 def ensure_dirs() -> None:
@@ -191,15 +191,11 @@ class ParishHandler(SimpleHTTPRequestHandler):
             with db_connection() as conn:
                 intentions = [
                     dict(row)
-                    for row in conn.execute(
-                        "SELECT * FROM prayer_intentions ORDER BY id DESC"
-                    ).fetchall()
+                    for row in conn.execute("SELECT * FROM prayer_intentions ORDER BY id DESC").fetchall()
                 ]
                 visits = [
                     dict(row)
-                    for row in conn.execute(
-                        "SELECT * FROM visit_requests ORDER BY id DESC"
-                    ).fetchall()
+                    for row in conn.execute("SELECT * FROM visit_requests ORDER BY id DESC").fetchall()
                 ]
             self._send_json({"intentions": intentions, "visits": visits})
             return
